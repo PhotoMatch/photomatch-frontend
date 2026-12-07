@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
-import { Camera, Upload, Check, Eye, EyeOff, Image as ImageIcon, Sparkles } from 'lucide-react';
+import { Camera, Upload, Check, Eye, EyeOff, Image as ImageIcon } from 'lucide-react';
 import { mockCategories } from '../../data/mockData';
 import type { PhotoMetadata } from '../../types';
+
+const labelClass = 'block text-[10px] font-medium uppercase tracking-[0.14em] text-muted';
+const inputClass =
+  'w-full border-b border-line bg-transparent py-2 text-sm text-ink outline-none placeholder:text-muted/60 focus:border-ink';
 
 export const PhotoUploadPage: React.FC = () => {
   const [, setSelectedFile] = useState<File | null>(null);
@@ -12,7 +16,6 @@ export const PhotoUploadPage: React.FC = () => {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadSuccess, setUploadSuccess] = useState(false);
 
-  // Képfeltöltéskor a rendszer által kinyert EXIF metaadatok állapota
   const [metadata, setMetadata] = useState<PhotoMetadata>({
     cameraModel: 'Sony A7 IV',
     lensModel: 'Sony FE 85mm F1.4 GM',
@@ -55,36 +58,71 @@ export const PhotoUploadPage: React.FC = () => {
     setTimeout(() => {
       setIsUploading(false);
       setUploadSuccess(true);
-    }, 1200);
+    }, 900);
   };
 
-  return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      
-      {/* Fejléc */}
-      <div className="mb-8">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-neutral-100 dark:bg-white/[0.06] border border-neutral-200 dark:border-white/[0.08] text-xs text-neutral-700 dark:text-neutral-300 font-medium mb-3 shadow-xs">
-          <Sparkles className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400" />
-          <span>Automatikus EXIF kinyerés és adatvédelem</span>
-        </div>
-        <h1 className="text-3xl font-extrabold text-neutral-900 dark:text-white tracking-tight">
-          Új fotó feltöltése
-        </h1>
-        <p className="text-neutral-600 dark:text-neutral-400 text-xs sm:text-sm mt-1 max-w-2xl">
-          Töltsd fel alkotásaidat tömörítés nélkül. A rendszer kiolvassa a kamera és objektív paramétereit, te pedig képenként eldöntheted, mit publikálsz.
-        </p>
+  const renderExifRow = (
+    label: string,
+    value: string | number | undefined,
+    onChange: (value: string) => void,
+    visible: boolean,
+    onToggle: () => void,
+    type: 'text' | 'number' = 'text'
+  ) => (
+    <div className="flex items-center justify-between gap-4 border-b border-line py-3">
+      <div className="min-w-0 flex-1">
+        <p className="text-[10px] text-muted">{label}</p>
+        <input
+          type={type}
+          value={value ?? ''}
+          onChange={(e) => onChange(e.target.value)}
+          className="mt-1 w-full bg-transparent font-mono text-[11px] text-ink outline-none"
+        />
       </div>
+      <button
+        type="button"
+        onClick={onToggle}
+        title={visible ? 'Elrejtés a nyilvánosság elől' : 'Megjelenítés'}
+        className={`flex shrink-0 items-center gap-1.5 text-[10px] transition-colors ${
+          visible ? 'text-ink' : 'text-muted'
+        }`}
+      >
+        {visible ? (
+          <Eye className="h-3.5 w-3.5" strokeWidth={1.75} />
+        ) : (
+          <EyeOff className="h-3.5 w-3.5" strokeWidth={1.75} />
+        )}
+        {visible ? 'Látható' : 'Rejtve'}
+      </button>
+    </div>
+  );
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+      <header className="border-b border-line pb-6">
+        <p className={labelClass}>Feltöltés</p>
+        <h1 className="mt-2 font-display text-3xl text-ink sm:text-4xl">Új munka</h1>
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
+          Töltsd fel a fotót, add meg az adatait, majd döntsd el, mely EXIF-paraméterek
+          legyenek nyilvánosak.
+        </p>
+      </header>
 
       {uploadSuccess && (
-        <div className="mb-8 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-between animate-fade-in shadow-xs">
+        <div className="mt-6 flex flex-col gap-3 rounded-sm border border-line bg-surface p-4 text-xs sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center font-bold">✓</div>
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line">
+              <Check className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </span>
             <div>
-              <div className="font-semibold text-xs sm:text-sm text-neutral-900 dark:text-white">A fotó sikeresen feltöltve a portfóliódba!</div>
-              <div className="text-[11px] text-neutral-600 dark:text-neutral-400">Az adminisztrátori ellenőrzést követően azonnal megjelenik a felfedezőben.</div>
+              <p className="font-medium text-ink">A fotó feltöltve a portfóliódba.</p>
+              <p className="mt-0.5 text-[11px] text-muted">
+                A jóváhagyást követően megjelenik a felfedezőben is.
+              </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={() => {
               setSelectedFile(null);
               setPreviewUrl(null);
@@ -92,66 +130,61 @@ export const PhotoUploadPage: React.FC = () => {
               setDescription('');
               setUploadSuccess(false);
             }}
-            className="text-xs px-3.5 py-1.5 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-black font-semibold hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors shadow-xs"
+            className="shrink-0 rounded-sm border border-line px-3 py-1.5 text-[11px] font-medium text-ink transition-colors hover:border-line-strong"
           >
             Újabb kép
           </button>
         </div>
       )}
 
-      <form onSubmit={handleUpload} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
-        {/* Bal oszlop: Képválasztó Dropzone & Előnézet */}
-        <div className="lg:col-span-5 space-y-6">
-          <div className="rounded-xl border-2 border-dashed border-neutral-300 dark:border-white/[0.12] hover:border-neutral-400 dark:hover:border-white/[0.3] transition-colors p-6 text-center bg-white dark:bg-white/[0.02] flex flex-col items-center justify-center min-h-[360px] relative overflow-hidden group shadow-xs">
+      <form onSubmit={handleUpload} className="mt-8 grid gap-10 lg:grid-cols-12">
+        <div className="space-y-8 lg:col-span-5">
+          <div className="relative flex min-h-[300px] items-center justify-center overflow-hidden rounded-sm border border-dashed border-line bg-surface/60 p-6 text-center">
             {previewUrl ? (
-              <div className="relative w-full h-full flex flex-col items-center">
+              <div className="flex w-full flex-col items-center">
                 <img
                   src={previewUrl}
                   alt="Előnézet"
-                  className="rounded-lg max-h-[300px] w-auto object-contain shadow-md"
+                  className="max-h-72 w-auto rounded-sm object-contain"
                 />
-                <label className="mt-4 inline-flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400 font-semibold hover:underline cursor-pointer">
-                  <ImageIcon className="w-3.5 h-3.5" />
-                  Másik fotó kiválasztása
+                <label className="mt-4 inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
+                  <ImageIcon className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  Másik fotó
                   <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
                 </label>
               </div>
             ) : (
-              <label className="cursor-pointer flex flex-col items-center justify-center p-6 w-full h-full">
-                <div className="w-14 h-14 rounded-xl bg-neutral-100 dark:bg-white/[0.06] border border-neutral-200 dark:border-white/[0.1] text-neutral-800 dark:text-white flex items-center justify-center mb-4 group-hover:scale-105 transition-transform shadow-xs">
-                  <Upload className="w-6 h-6" />
-                </div>
-                <div className="text-sm font-semibold text-neutral-900 dark:text-white">Húzd ide a fotót, vagy tallózz</div>
-                <div className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">Nagyfelbontású JPG, PNG, WEBP (Max. 50MB)</div>
-                <div className="mt-4 px-4 py-2 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-black text-xs font-bold hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors shadow-sm">
-                  Fájl kiválasztása
-                </div>
+              <label className="flex w-full cursor-pointer flex-col items-center justify-center">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full border border-line text-muted">
+                  <Upload className="h-4 w-4" strokeWidth={1.5} />
+                </span>
+                <span className="mt-4 text-sm font-medium text-ink">Válassz egy fotót</span>
+                <span className="mt-1 text-[11px] text-muted">JPG, PNG vagy WEBP · max. 50 MB</span>
+                <span className="mt-4 rounded-sm bg-ink px-3.5 py-2 text-[11px] font-medium text-paper">
+                  Tallózás
+                </span>
                 <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
               </label>
             )}
           </div>
 
-          {/* Kategóriák választó */}
-          <div className="p-6 rounded-xl bg-white dark:bg-white/[0.03] border border-neutral-200 dark:border-white/[0.07] shadow-xs">
-            <label className="block text-xs font-bold text-neutral-900 dark:text-white uppercase tracking-wider mb-3">
-              Kategóriák hozzárendelése
-            </label>
-            <div className="flex flex-wrap gap-2">
-              {mockCategories.map((c) => {
-                const active = selectedCategories.includes(c.id);
+          <div>
+            <h2 className={labelClass}>Kategóriák</h2>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {mockCategories.map((category) => {
+                const active = selectedCategories.includes(category.id);
                 return (
                   <button
+                    key={category.id}
                     type="button"
-                    key={c.id}
-                    onClick={() => toggleCategory(c.id)}
-                    className={`text-xs px-3 py-1.5 rounded-lg border transition-all ${
+                    onClick={() => toggleCategory(category.id)}
+                    className={`rounded-sm border px-2.5 py-1 text-[11px] transition-colors ${
                       active
-                        ? 'bg-neutral-900 text-white dark:bg-white dark:text-black font-semibold border-neutral-900 dark:border-white shadow-xs'
-                        : 'bg-neutral-50 dark:bg-white/[0.04] text-neutral-700 dark:text-neutral-400 border-neutral-200 dark:border-white/[0.08] hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/[0.08]'
+                        ? 'border-ink bg-ink font-medium text-paper'
+                        : 'border-line text-muted hover:border-line-strong hover:text-ink'
                     }`}
                   >
-                    {c.name}
+                    {category.name}
                   </button>
                 );
               })}
@@ -159,215 +192,96 @@ export const PhotoUploadPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Jobb oszlop: Képadatok és EXIF Láthatóság beállítások */}
-        <div className="lg:col-span-7 space-y-6">
-          <div className="p-6 rounded-xl bg-white dark:bg-white/[0.03] border border-neutral-200 dark:border-white/[0.07] space-y-4 shadow-xs">
-            <h2 className="text-sm font-bold text-neutral-900 dark:text-white uppercase tracking-wider">Fotó adatai</h2>
-            
+        <div className="space-y-9 lg:col-span-7">
+          <section className="space-y-5">
+            <h2 className={labelClass}>Fotó adatai</h2>
+
             <div>
-              <label className="block text-xs text-neutral-700 dark:text-neutral-400 mb-1.5 font-medium">Fotó címe</label>
+              <label className="mb-1 block text-[11px] text-muted">Cím</label>
               <input
                 type="text"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="pl. Aranyóra a Balaton partján"
-                className="w-full bg-neutral-50 dark:bg-white/[0.05] border border-neutral-300 dark:border-white/[0.1] rounded-lg px-4 py-2.5 text-neutral-900 dark:text-white focus:outline-none focus:border-rose-500 text-xs sm:text-sm"
+                placeholder="Aranyóra a Balaton partján"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="block text-xs text-neutral-700 dark:text-neutral-400 mb-1.5 font-medium">Leírás & Háttértörténet</label>
+              <label className="mb-1 block text-[11px] text-muted">Leírás</label>
               <textarea
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Pár mondat a felvétel helyszínéről, koncepciójáról vagy a felhasznált fényekről..."
-                className="w-full bg-neutral-50 dark:bg-white/[0.05] border border-neutral-300 dark:border-white/[0.1] rounded-lg px-4 py-2.5 text-neutral-900 dark:text-white focus:outline-none focus:border-rose-500 text-xs sm:text-sm"
+                placeholder="Helyszín, koncepció, felhasznált fények..."
+                className={`${inputClass} resize-none`}
               />
             </div>
-          </div>
+          </section>
 
-          {/* EXIF Panel & Láthatósági kapcsolók */}
-          <div className="p-6 rounded-xl bg-white dark:bg-white/[0.03] border border-neutral-200 dark:border-white/[0.07] shadow-xs">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="text-sm font-bold text-neutral-900 dark:text-white flex items-center gap-2 uppercase tracking-wider">
-                  <Camera className="w-4 h-4 text-rose-500 dark:text-rose-400" />
-                  Kiolvasott EXIF Paraméterek
-                </h2>
-                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
-                  Koppints a szem ikonra, ha egy értéket el szeretnél rejteni a nyilvánosság elől.
-                </p>
-              </div>
-              <span className="text-[10px] px-2.5 py-1 rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 font-semibold">
-                Auto-EXIF
-              </span>
+          <section>
+            <div className="flex items-center justify-between border-b border-line pb-2">
+              <h2 className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-muted">
+                <Camera className="h-3 w-3" strokeWidth={1.75} />
+                EXIF adatok
+              </h2>
+              <span className="text-[10px] text-muted">Automatikusan kiolvasva</span>
             </div>
 
-            <div className="space-y-3 pt-2">
-              {/* Kamera váz */}
-              <div className="p-3.5 rounded-lg bg-neutral-50 dark:bg-white/[0.04] border border-neutral-200 dark:border-white/[0.06] flex items-center justify-between gap-4">
-                <div className="flex-1">
-                  <div className="text-[10px] text-neutral-500 dark:text-neutral-400">Kamera váz</div>
-                  <input
-                    type="text"
-                    value={metadata.cameraModel}
-                    onChange={(e) => setMetadata({ ...metadata, cameraModel: e.target.value })}
-                    className="bg-transparent text-xs sm:text-sm font-semibold text-neutral-900 dark:text-white w-full focus:outline-none mt-0.5"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMetadata({ ...metadata, showCamera: !metadata.showCamera })}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                    metadata.showCamera
-                      ? 'bg-neutral-900 text-white dark:bg-white dark:text-black font-semibold shadow-xs'
-                      : 'bg-neutral-200 dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-400 border border-neutral-300 dark:border-white/[0.08]'
-                  }`}
-                >
-                  {metadata.showCamera ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                  {metadata.showCamera ? 'Látható' : 'Rejtve'}
-                </button>
-              </div>
-
-              {/* Objektív */}
-              <div className="p-3.5 rounded-lg bg-neutral-50 dark:bg-white/[0.04] border border-neutral-200 dark:border-white/[0.06] flex items-center justify-between gap-4">
-                <div className="flex-1">
-                  <div className="text-[10px] text-neutral-500 dark:text-neutral-400">Objektív típusa</div>
-                  <input
-                    type="text"
-                    value={metadata.lensModel}
-                    onChange={(e) => setMetadata({ ...metadata, lensModel: e.target.value })}
-                    className="bg-transparent text-xs sm:text-sm font-semibold text-neutral-900 dark:text-white w-full focus:outline-none mt-0.5"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMetadata({ ...metadata, showLens: !metadata.showLens })}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                    metadata.showLens
-                      ? 'bg-neutral-900 text-white dark:bg-white dark:text-black font-semibold shadow-xs'
-                      : 'bg-neutral-200 dark:bg-white/[0.06] text-neutral-600 dark:text-neutral-400 border border-neutral-300 dark:border-white/[0.08]'
-                  }`}
-                >
-                  {metadata.showLens ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                  {metadata.showLens ? 'Látható' : 'Rejtve'}
-                </button>
-              </div>
-
-              {/* Rekesz & Záridő rács */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-3 rounded-lg bg-neutral-50 dark:bg-white/[0.04] border border-neutral-200 dark:border-white/[0.06] flex items-center justify-between">
-                  <div>
-                    <div className="text-[10px] text-neutral-500 dark:text-neutral-400">Rekeszérték</div>
-                    <input
-                      type="text"
-                      value={metadata.aperture}
-                      onChange={(e) => setMetadata({ ...metadata, aperture: e.target.value })}
-                      className="bg-transparent text-xs font-mono font-bold text-rose-600 dark:text-rose-400 w-24 focus:outline-none mt-0.5"
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setMetadata({ ...metadata, showAperture: !metadata.showAperture })}
-                    className={`p-1.5 rounded-md text-xs transition-colors ${
-                      metadata.showAperture 
-                        ? 'text-neutral-900 bg-neutral-200 dark:text-white dark:bg-white/[0.12]' 
-                        : 'text-neutral-400 bg-neutral-100 dark:text-neutral-500 dark:bg-white/[0.04]'
-                    }`}
-                  >
-                    {metadata.showAperture ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                  </button>
-                </div>
-
-                <div className="p-3 rounded-lg bg-neutral-50 dark:bg-white/[0.04] border border-neutral-200 dark:border-white/[0.06] flex items-center justify-between">
-                  <div>
-                    <div className="text-[10px] text-neutral-500 dark:text-neutral-400">Záridő</div>
-                    <input
-                      type="text"
-                      value={metadata.shutterSpeed}
-                      onChange={(e) => setMetadata({ ...metadata, shutterSpeed: e.target.value })}
-                      className="bg-transparent text-xs font-mono font-bold text-rose-600 dark:text-rose-400 w-24 focus:outline-none mt-0.5"
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setMetadata({ ...metadata, showShutterSpeed: !metadata.showShutterSpeed })}
-                    className={`p-1.5 rounded-md text-xs transition-colors ${
-                      metadata.showShutterSpeed 
-                        ? 'text-neutral-900 bg-neutral-200 dark:text-white dark:bg-white/[0.12]' 
-                        : 'text-neutral-400 bg-neutral-100 dark:text-neutral-500 dark:bg-white/[0.04]'
-                    }`}
-                  >
-                    {metadata.showShutterSpeed ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                  </button>
-                </div>
-
-                <div className="p-3 rounded-lg bg-neutral-50 dark:bg-white/[0.04] border border-neutral-200 dark:border-white/[0.06] flex items-center justify-between">
-                  <div>
-                    <div className="text-[10px] text-neutral-500 dark:text-neutral-400">ISO Érzékenység</div>
-                    <input
-                      type="number"
-                      value={metadata.iso}
-                      onChange={(e) => setMetadata({ ...metadata, iso: Number(e.target.value) })}
-                      className="bg-transparent text-xs font-mono font-bold text-neutral-900 dark:text-neutral-200 w-24 focus:outline-none mt-0.5"
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setMetadata({ ...metadata, showIso: !metadata.showIso })}
-                    className={`p-1.5 rounded-md text-xs transition-colors ${
-                      metadata.showIso 
-                        ? 'text-neutral-900 bg-neutral-200 dark:text-white dark:bg-white/[0.12]' 
-                        : 'text-neutral-400 bg-neutral-100 dark:text-neutral-500 dark:bg-white/[0.04]'
-                    }`}
-                  >
-                    {metadata.showIso ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                  </button>
-                </div>
-
-                <div className="p-3 rounded-lg bg-neutral-50 dark:bg-white/[0.04] border border-neutral-200 dark:border-white/[0.06] flex items-center justify-between">
-                  <div>
-                    <div className="text-[10px] text-neutral-500 dark:text-neutral-400">Gyújtótávolság</div>
-                    <input
-                      type="text"
-                      value={metadata.focalLength}
-                      onChange={(e) => setMetadata({ ...metadata, focalLength: e.target.value })}
-                      className="bg-transparent text-xs font-medium text-neutral-900 dark:text-neutral-200 w-24 focus:outline-none mt-0.5"
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setMetadata({ ...metadata, showFocalLength: !metadata.showFocalLength })}
-                    className={`p-1.5 rounded-md text-xs transition-colors ${
-                      metadata.showFocalLength 
-                        ? 'text-neutral-900 bg-neutral-200 dark:text-white dark:bg-white/[0.12]' 
-                        : 'text-neutral-400 bg-neutral-100 dark:text-neutral-500 dark:bg-white/[0.04]'
-                    }`}
-                  >
-                    {metadata.showFocalLength ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                  </button>
-                </div>
-              </div>
+            <div>
+              {renderExifRow(
+                'Kamera váz',
+                metadata.cameraModel,
+                (value) => setMetadata({ ...metadata, cameraModel: value }),
+                !!metadata.showCamera,
+                () => setMetadata({ ...metadata, showCamera: !metadata.showCamera })
+              )}
+              {renderExifRow(
+                'Objektív',
+                metadata.lensModel,
+                (value) => setMetadata({ ...metadata, lensModel: value }),
+                !!metadata.showLens,
+                () => setMetadata({ ...metadata, showLens: !metadata.showLens })
+              )}
+              {renderExifRow(
+                'Gyújtótávolság',
+                metadata.focalLength,
+                (value) => setMetadata({ ...metadata, focalLength: value }),
+                !!metadata.showFocalLength,
+                () => setMetadata({ ...metadata, showFocalLength: !metadata.showFocalLength })
+              )}
+              {renderExifRow(
+                'Rekesz',
+                metadata.aperture,
+                (value) => setMetadata({ ...metadata, aperture: value }),
+                !!metadata.showAperture,
+                () => setMetadata({ ...metadata, showAperture: !metadata.showAperture })
+              )}
+              {renderExifRow(
+                'Záridő',
+                metadata.shutterSpeed,
+                (value) => setMetadata({ ...metadata, shutterSpeed: value }),
+                !!metadata.showShutterSpeed,
+                () => setMetadata({ ...metadata, showShutterSpeed: !metadata.showShutterSpeed })
+              )}
+              {renderExifRow(
+                'ISO',
+                metadata.iso,
+                (value) => setMetadata({ ...metadata, iso: Number(value) }),
+                !!metadata.showIso,
+                () => setMetadata({ ...metadata, showIso: !metadata.showIso }),
+                'number'
+              )}
             </div>
-          </div>
+          </section>
 
-          {/* Mentés gomb */}
           <button
             type="submit"
             disabled={isUploading}
-            className="w-full py-3 px-6 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-white dark:hover:bg-neutral-200 dark:text-black font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 transition-all active:scale-98"
+            className="w-full rounded-sm bg-ink px-6 py-3 text-xs font-medium text-paper transition-opacity hover:opacity-85 disabled:opacity-50"
           >
-            {isUploading ? (
-              <span className="flex items-center gap-2">
-                <span className="animate-spin">⏳</span> EXIF elemzés és feltöltés...
-              </span>
-            ) : (
-              <span className="flex items-center gap-2">
-                <Check className="w-4 h-4 stroke-[3]" /> Fotó közzététele a portfólióban
-              </span>
-            )}
+            {isUploading ? 'Feltöltés...' : 'Közzététel a portfólióban'}
           </button>
         </div>
       </form>
