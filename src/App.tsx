@@ -7,7 +7,6 @@ import { HomePage } from './pages/public/HomePage';
 import { PhotoUploadPage } from './pages/photographer/PhotoUploadPage';
 import { PhotographerDashboard } from './pages/photographer/PhotographerDashboard';
 import { InquiriesPage } from './pages/photographer/InquiriesPage';
-import { AdminDashboard } from './pages/admin/AdminDashboard';
 
 export const App: React.FC = () => {
   return (
@@ -18,20 +17,18 @@ export const App: React.FC = () => {
             <Route path="/" element={<MainLayout />}>
               <Route index element={<HomePage />} />
               
-              {/* Fotós felület útvonalak */}
+              {/* Felhasználói és fotós nézetek */}
+              <Route path="profile" element={<PhotographerDashboard />} />
               <Route path="photographer/dashboard" element={<PhotographerDashboard />} />
               <Route path="photographer/upload" element={<PhotoUploadPage />} />
               <Route path="photographer/inquiries" element={<InquiriesPage />} />
-              
-              {/* Admin felület */}
-              <Route path="admin" element={<AdminDashboard />} />
 
               {/* Ismeretlen útvonal átirányítása */}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>
         </BrowserRouter>
-      </AuthProvider>đ
+      </AuthProvider>
     </ThemeProvider>
   );
 };

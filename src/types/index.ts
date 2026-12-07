@@ -1,4 +1,4 @@
-export type UserRole = 'CLIENT' | 'PHOTOGRAPHER' | 'ADMIN';
+export type UserRole = 'CLIENT' | 'COMPANY' | 'PHOTOGRAPHER';
 
 export interface User {
   id: string;
@@ -6,16 +6,22 @@ export interface User {
   name: string;
   role: UserRole;
   avatarUrl?: string;
+  location?: string;
+  companyName?: string;
   createdAt: string;
 }
 
 export interface PhotographerProfile extends User {
   bio?: string;
-  location?: string;
+  tagline?: string;
+  availability?: string;
+  specialties?: string[];
   cameras?: string[];
   lenses?: string[];
   rating?: number;
   reviewCount?: number;
+  coverStyle?: 'studio' | 'sunset' | 'emerald' | 'minimal';
+  accentColor?: 'rose' | 'amber' | 'emerald' | 'slate';
 }
 
 export interface PhotoMetadata {
@@ -57,6 +63,7 @@ export interface Photo {
   aspectRatio?: 'portrait' | 'landscape' | 'square' | 'tall';
   likesCount?: number;
   tags?: string[];
+  isFeatured?: boolean;
 }
 
 export type InquiryStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'COMPLETED';

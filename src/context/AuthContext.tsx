@@ -16,10 +16,23 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | PhotographerProfile | null>(() => {
     const saved = localStorage.getItem('photomatch_user');
-    return saved ? JSON.parse(saved) : mockPhotographers[0]; // Kezdésként a fotós van bejelentkezve teszteléshez
+    if (saved === null) {
+      return mockPhotographers[0]; // Kezdésként a fotós van bejelentkezve teszteléshez
+    }
+    try {
+      const parsed = JSON.parse(saved);
+      if (!parsed || (parsed.role !== 'PHOTOGRAPHER' && parsed.role !== 'CLIENT' && parsed.role !== 'COMPANY')) {
+        return null;
+      }
+      return parsed;
+    } catch {
+      return null;
+    }
   });
 
   const [token, setToken] = useState<string | null>(() => {
+    const savedUser = localStorage.getItem('photomatch_user');
+    if (savedUser === 'null') return null;
     return localStorage.getItem('photomatch_token') || 'mock-jwt-token-12345';
   });
 
@@ -27,27 +40,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (user) {
       localStorage.setItem('photomatch_user', JSON.stringify(user));
     } else {
-      localStorage.removeItem('photomatch_user');
+      localStorage.setItem('photomatch_user', 'null');
     }
   }, [user]);
 
   const login = (role: UserRole) => {
     if (role === 'PHOTOGRAPHER') {
       setUser(mockPhotographers[0]);
-    } else if (role === 'ADMIN') {
+    } else if (role === 'COMPANY') {
       setUser({
-        id: 'adm-1',
-        name: 'Rendszeradminisztrátor',
-        email: 'admin@photomatch.hu',
-        role: 'ADMIN',
-        createdAt: '2026-01-01',
+        id: 'cmp-1',
+        name: 'Apex Studio Kft.',
+        companyName: 'Apex Studio Kft.',
+        email: 'kapcsolat@apexstudio.hu',
+        role: 'COMPANY',
+        location: 'Budapest, XI. kerület',
+        createdAt: '2026-03-10',
       });
     } else {
       setUser({
         id: 'usr-1',
-        name: 'Teszt Megrendelő',
+        name: 'Teszt Magánszemély',
         email: 'megrendelo@teszt.hu',
         role: 'CLIENT',
+        location: 'Budapest',
         createdAt: '2026-11-01',
       });
     }
@@ -59,7 +75,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const logout = () => {
     setUser(null);
     setToken(null);
-    localStorage.removeItem('photomatch_user');
+    localStorage.setItem('photomatch_user', 'null');
     localStorage.removeItem('photomatch_token');
   };
 

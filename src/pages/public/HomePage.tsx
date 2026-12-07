@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { mockCategories, mockPhotos } from '../../data/mockData';
 import type { Photo } from '../../types';
+import { useAuth } from '../../context/AuthContext';
 import { 
   Camera, Search, Heart, Bookmark, Share2, 
   Grid, Columns, X, Send, Check, Sparkles, MapPin
 } from 'lucide-react';
 
 export const HomePage: React.FC = () => {
+  const { user } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [viewMode, setViewMode] = useState<'masonry' | 'grid'>('masonry');
@@ -79,36 +81,43 @@ export const HomePage: React.FC = () => {
   });
 
   return (
-    <div className="pb-24">
+    <div className="pb-16">
       {/* Toast értesítő */}
       {toastMessage && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-lg bg-neutral-900/90 text-white dark:bg-neutral-800/95 text-xs font-semibold backdrop-blur-md shadow-xl border border-neutral-700/50 dark:border-white/[0.1] transition-all animate-bounce">
+        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-lg bg-neutral-900/90 text-white dark:bg-neutral-800/95 text-xs font-semibold backdrop-blur-md shadow-xl border border-neutral-700/50 dark:border-white/[0.1] transition-all animate-bounce">
           {toastMessage}
         </div>
       )}
 
-      {/* Hero / Felfedező szekció - Letisztult, finoman szögletes fejléc */}
-      <section className="relative pt-10 pb-8 px-4 sm:px-6 lg:px-8 border-b border-neutral-200 dark:border-white/[0.06] bg-gradient-to-b from-neutral-100/70 via-transparent to-transparent dark:from-[#12131b]/60 dark:to-transparent">
+      {/* Hero / Felfedező szekció - Az intro/szlogen blokk csak kijelentkezett állapotban látszik */}
+      <section
+        className={`relative px-4 sm:px-6 lg:px-8 border-b border-neutral-200 dark:border-white/[0.06] bg-gradient-to-b from-neutral-100/70 via-transparent to-transparent dark:from-[#12131b]/60 dark:to-transparent ${
+          !user ? 'pt-10 pb-8' : 'pt-6 pb-6'
+        }`}
+      >
         <div className="max-w-4xl mx-auto text-center">
-          
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md bg-neutral-100 dark:bg-white/[0.06] border border-neutral-200 dark:border-white/[0.1] text-neutral-700 dark:text-neutral-300 text-xs font-medium mb-5 backdrop-blur-md shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400" />
-            <span>Valódi EXIF adatokkal hitelesített fotós portfóliók</span>
-          </div>
+          {!user && (
+            <div className="mb-6">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md bg-neutral-100 dark:bg-white/[0.06] border border-neutral-200 dark:border-white/[0.1] text-neutral-700 dark:text-neutral-300 text-xs font-medium mb-5 backdrop-blur-md shadow-xs">
+                <Sparkles className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400" />
+                <span>Valódi EXIF adatokkal hitelesített fotós portfóliók</span>
+              </div>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-neutral-900 dark:text-white leading-tight">
-            Keresd a fényt, <br className="hidden sm:inline" />
-            <span className="bg-gradient-to-r from-neutral-900 via-neutral-700 to-neutral-500 dark:from-white dark:via-neutral-200 dark:to-neutral-400 bg-clip-text text-transparent">
-              találd meg a látásmódodat.
-            </span>
-          </h1>
+              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-neutral-900 dark:text-white leading-tight">
+                Keresd a fényt, <br className="hidden sm:inline" />
+                <span className="bg-gradient-to-r from-neutral-900 via-neutral-700 to-neutral-500 dark:from-white dark:via-neutral-200 dark:to-neutral-400 bg-clip-text text-transparent">
+                  találd meg a látásmódodat.
+                </span>
+              </h1>
 
-          <p className="mt-3 text-sm sm:text-base text-neutral-600 dark:text-neutral-400 max-w-xl mx-auto leading-relaxed">
-            Böngéssz valódi fényképezőgép-beállítások, stílusok és fotósok között kompromisszummentes minőségben.
-          </p>
+              <p className="mt-3 text-sm sm:text-base text-neutral-600 dark:text-neutral-400 max-w-xl mx-auto leading-relaxed">
+                Böngéssz valódi fényképezőgép-beállítások, stílusok és fotósok között kompromisszummentes minőségben.
+              </p>
+            </div>
+          )}
 
           {/* Keresősáv - Modern lekerekített téglalap */}
-          <div className="mt-6 max-w-2xl mx-auto relative group">
+          <div className="max-w-2xl mx-auto relative group">
             <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-neutral-400 group-focus-within:text-rose-500 transition-colors">
               <Search className="w-5 h-5" />
             </div>

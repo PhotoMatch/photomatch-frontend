@@ -17,11 +17,16 @@ export const mockPhotographers: PhotographerProfile[] = [
     role: 'PHOTOGRAPHER',
     avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
     location: 'Budapest & Pest megye',
-    bio: '8 éve foglalkozom esküvői és portréfotózással. Célom a valódi, őszinte pillanatok és finom fények megörökítése.',
+    tagline: 'Természetes fények, időtlen esküvői és editorial portrék',
+    availability: 'Elérhető 2026 / 2027-es foglalásokra',
+    specialties: ['Esküvői riport', 'Jegyesfotózás', 'Editorial portré', 'Szabadtéri fények'],
+    bio: '8 éve foglalkozom esküvői és portréfotózással. Célom a valódi, őszinte pillanatok és finom fények megörökítése kompromisszummentes képminőségben, teljesen átlátható technikai háttérrel.',
     cameras: ['Sony A7 IV', 'Sony A7R V'],
     lenses: ['Sony FE 24-70mm F2.8 GM II', 'Sony FE 85mm F1.4 GM', 'Sony FE 35mm F1.4 GM'],
     rating: 4.9,
     reviewCount: 38,
+    coverStyle: 'studio',
+    accentColor: 'rose',
     createdAt: '2023-01-15',
   },
   {
@@ -82,6 +87,7 @@ export const mockPhotos: Photo[] = [
     createdAt: '2026-10-12',
     aspectRatio: 'portrait',
     likesCount: 142,
+    isFeatured: true,
     tags: ['#eskuvo', '#aranyora', '#balaton', '#sonyalpha', '#termeszetesfeny'],
     metadata: {
       cameraModel: 'Sony A7 IV',
@@ -140,6 +146,7 @@ export const mockPhotos: Photo[] = [
     createdAt: '2026-11-01',
     aspectRatio: 'tall',
     likesCount: 312,
+    isFeatured: true,
     tags: ['#portre', '#studio', '#naturallight', '#sony85gm', '#minimal'],
     metadata: {
       cameraModel: 'Sony A7R V',
