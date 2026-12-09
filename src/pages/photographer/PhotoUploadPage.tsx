@@ -2,6 +2,13 @@ import React, { useState } from 'react';
 import { Camera, Upload, Check, Eye, EyeOff, Image as ImageIcon } from 'lucide-react';
 import { mockCategories } from '../../data/mockData';
 import type { PhotoMetadata } from '../../types';
+import { ExifMasterToggle } from '../../components/common/ExifMasterToggle';
+import {
+  areAllExifVisible,
+  countVisibleExif,
+  EXIF_VISIBILITY_KEYS,
+  setAllExifVisible,
+} from '../../utils/exif';
 
 const labelClass = 'block text-[10px] font-medium uppercase tracking-[0.14em] text-muted';
 const inputClass =
@@ -30,6 +37,13 @@ export const PhotoUploadPage: React.FC = () => {
     showShutterSpeed: true,
     showIso: true,
   });
+
+  const allExifVisible = areAllExifVisible(metadata);
+  const visibleExifCount = countVisibleExif(metadata);
+
+  const toggleAllExif = () => {
+    setMetadata((prev) => setAllExifVisible(prev, !areAllExifVisible(prev)));
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -221,12 +235,18 @@ export const PhotoUploadPage: React.FC = () => {
           </section>
 
           <section>
-            <div className="flex items-center justify-between border-b border-line pb-2">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-2">
               <h2 className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-muted">
                 <Camera className="h-3 w-3" strokeWidth={1.75} />
                 EXIF adatok
               </h2>
-              <span className="text-[10px] text-muted">Automatikusan kiolvasva</span>
+              <ExifMasterToggle allVisible={allExifVisible} onToggle={toggleAllExif} />
+            </div>
+            <div className="flex items-center justify-between py-1.5 text-[10px] text-muted">
+              <span>Automatikusan kiolvasva</span>
+              <span>
+                {visibleExifCount} / {EXIF_VISIBILITY_KEYS.length} látható
+              </span>
             </div>
 
             <div>

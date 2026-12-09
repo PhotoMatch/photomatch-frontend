@@ -8,6 +8,16 @@ import { PhotoUploadPage } from './pages/photographer/PhotoUploadPage';
 import { PhotographerDashboard } from './pages/photographer/PhotographerDashboard';
 import { InquiriesPage } from './pages/photographer/InquiriesPage';
 
+const MapPage = React.lazy(() =>
+  import('./pages/public/MapPage').then((module) => ({ default: module.MapPage }))
+);
+
+const MapPageFallback: React.FC = () => (
+  <div className="mx-auto flex min-h-[60vh] max-w-6xl items-center justify-center px-4 text-xs text-muted sm:px-6">
+    Térkép betöltése…
+  </div>
+);
+
 export const App: React.FC = () => {
   return (
     <ThemeProvider>
@@ -16,6 +26,14 @@ export const App: React.FC = () => {
           <Routes>
             <Route path="/" element={<MainLayout />}>
               <Route index element={<HomePage />} />
+              <Route
+                path="map"
+                element={
+                  <React.Suspense fallback={<MapPageFallback />}>
+                    <MapPage />
+                  </React.Suspense>
+                }
+              />
               
               {/* Felhasználói és fotós nézetek */}
               <Route path="profile" element={<PhotographerDashboard />} />

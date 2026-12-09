@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Compass, PlusSquare, MessageSquare, User } from 'lucide-react';
+import { Compass, Map, PlusSquare, MessageSquare, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 type NavItem = {
@@ -25,6 +25,12 @@ export const BottomNav: React.FC = () => {
       to: '/',
       active: isActive(['/']),
       icon: (active) => <Compass className={iconClass(active)} />,
+    },
+    {
+      label: 'Térkép',
+      to: '/map',
+      active: isActive(['/map']),
+      icon: (active) => <Map className={iconClass(active)} />,
     },
     {
       label: 'Feltöltés',

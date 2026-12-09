@@ -13,11 +13,14 @@ import {
   Calendar,
   Send,
   Check,
+  ArrowUpRight,
 } from 'lucide-react';
 import { mockPhotographers, mockPhotos } from '../../data/mockData';
 import type { Photo, PhotoMetadata } from '../../types';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { ExifMasterToggle } from '../../components/common/ExifMasterToggle';
+import { areAllExifVisible, getVisibleExifItems, setAllExifVisible } from '../../utils/exif';
 
 type GalleryLayout = 'editorial' | 'masonry' | 'cards';
 type ExifDisplayMode = 'always' | 'hover' | 'modal';
@@ -74,6 +77,10 @@ export const PhotographerDashboard: React.FC = () => {
     new Map(photos.flatMap((p) => p.categories).map((c) => [c.slug, c])).values()
   );
 
+  const selectedPhotoAllExifVisible = selectedPhoto
+    ? areAllExifVisible(selectedPhoto.metadata)
+    : false;
+
   const toggleFeatured = (photoId: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
     setPhotos((prev) =>
@@ -114,6 +121,27 @@ export const PhotographerDashboard: React.FC = () => {
     }
   };
 
+  const toggleAllPhotoExif = (photoId: string) => {
+    const photo = photos.find((item) => item.id === photoId);
+    if (!photo?.metadata) return;
+
+    const nextVisible = !areAllExifVisible(photo.metadata);
+    setPhotos((prev) =>
+      prev.map((item) =>
+        item.id === photoId && item.metadata
+          ? { ...item, metadata: setAllExifVisible(item.metadata, nextVisible) }
+          : item
+      )
+    );
+
+    if (selectedPhoto?.id === photoId && selectedPhoto.metadata) {
+      setSelectedPhoto({
+        ...selectedPhoto,
+        metadata: setAllExifVisible(selectedPhoto.metadata, nextVisible),
+      });
+    }
+  };
+
   const addSpecialty = () => {
     const trimmed = newSpecialty.trim();
     if (trimmed && !specialties.includes(trimmed)) {
@@ -138,19 +166,8 @@ export const PhotographerDashboard: React.FC = () => {
     }
   };
 
-  const getExifItems = (photo: Photo, compact = false) => {
-    const m = photo.metadata;
-    if (!m) return [];
-
-    const items: string[] = [];
-    if (m.showCamera && m.cameraModel) items.push(m.cameraModel);
-    if (!compact && m.showLens && m.lensModel) items.push(m.lensModel);
-    if (m.showFocalLength && m.focalLength) items.push(m.focalLength);
-    if (m.showAperture && m.aperture) items.push(m.aperture);
-    if (m.showShutterSpeed && m.shutterSpeed) items.push(m.shutterSpeed);
-    if (m.showIso && m.iso) items.push(`ISO ${m.iso}`);
-    return items;
-  };
+  const getExifItems = (photo: Photo, compact = false) =>
+    getVisibleExifItems(photo, compact);
 
   const renderExifStrip = (photo: Photo, compact = false) => {
     const items = getExifItems(photo, compact);
@@ -596,6 +613,16 @@ export const PhotographerDashboard: React.FC = () => {
                       <p className="mt-0.5 text-[11px] text-muted">
                         {photo.categories[0]?.name} · {photo.createdAt}
                       </p>
+                      {photo.location && (
+                        <Link
+                          to={`/map?photo=${photo.id}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="relative z-10 mt-1 inline-flex max-w-full items-center gap-1 text-[11px] text-muted transition-colors hover:text-ink"
+                        >
+                          <MapPin className="h-3 w-3 shrink-0" strokeWidth={1.75} />
+                          <span className="truncate">{photo.location.name}</span>
+                        </Link>
+                      )}
                     </div>
                   </div>
                   {exifDisplay !== 'modal' && renderExifStrip(photo, true)}
@@ -743,6 +770,16 @@ export const PhotographerDashboard: React.FC = () => {
                         {photo.createdAt}
                       </span>
                     </p>
+                    {photo.location && (
+                      <Link
+                        to={`/map?photo=${photo.id}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="relative z-10 mt-1 inline-flex max-w-full items-center gap-1 text-[11px] text-muted transition-colors hover:text-ink"
+                      >
+                        <MapPin className="h-3 w-3 shrink-0" strokeWidth={1.75} />
+                        <span className="truncate">{photo.location.name}</span>
+                      </Link>
+                    )}
                   </div>
                 </div>
 
@@ -810,6 +847,16 @@ export const PhotographerDashboard: React.FC = () => {
                       {selectedPhoto.description}
                     </p>
                   )}
+                  {selectedPhoto.location && (
+                    <Link
+                      to={`/map?photo=${selectedPhoto.id}`}
+                      className="mt-3 inline-flex items-center gap-1.5 text-[11px] text-muted transition-colors hover:text-ink"
+                    >
+                      <MapPin className="h-3 w-3" strokeWidth={1.75} />
+                      {selectedPhoto.location.name}
+                      <ArrowUpRight className="h-3 w-3" strokeWidth={1.75} />
+                    </Link>
+                  )}
                 </div>
 
                 {selectedPhoto.metadata && (
@@ -819,7 +866,12 @@ export const PhotographerDashboard: React.FC = () => {
                         <Sliders className="h-3 w-3" strokeWidth={1.75} />
                         Technikai adatok
                       </h3>
-                      {isPhotographer && (
+                      {isPhotographer ? (
+                        <ExifMasterToggle
+                          allVisible={selectedPhotoAllExifVisible}
+                          onToggle={() => toggleAllPhotoExif(selectedPhoto.id)}
+                        />
+                      ) : (
                         <span className="text-[10px] text-muted">Láthatóság</span>
                       )}
                     </div>

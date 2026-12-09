@@ -48,10 +48,19 @@ export interface Category {
   description?: string;
 }
 
+export interface PhotoLocation {
+  slug: string;
+  name: string;
+  region?: string;
+  lat: number;
+  lng: number;
+}
+
 export interface Photo {
   id: string;
   title: string;
   description?: string;
+  location?: PhotoLocation;
   imageUrl: string;
   thumbnailUrl: string;
   photographerId: string;

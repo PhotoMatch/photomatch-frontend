@@ -81,6 +81,8 @@ export const HomePage: React.FC = () => {
       (p.description && p.description.toLowerCase().includes(query)) ||
       (p.photographer?.name && p.photographer.name.toLowerCase().includes(query)) ||
       (p.photographer?.location && p.photographer.location.toLowerCase().includes(query)) ||
+      (p.location?.name && p.location.name.toLowerCase().includes(query)) ||
+      (p.location?.region && p.location.region.toLowerCase().includes(query)) ||
       (p.metadata?.cameraModel && p.metadata.cameraModel.toLowerCase().includes(query)) ||
       (p.metadata?.lensModel && p.metadata.lensModel.toLowerCase().includes(query)) ||
       p.categories.some((c) => c.name.toLowerCase().includes(query)) ||
@@ -311,6 +313,16 @@ export const HomePage: React.FC = () => {
                         {photo.photographer?.name}
                         {photo.metadata?.cameraModel ? ` · ${photo.metadata.cameraModel}` : ''}
                       </p>
+                      {photo.location && (
+                        <Link
+                          to={`/map?photo=${photo.id}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="relative z-10 mt-1 inline-flex max-w-full items-center gap-1 text-[11px] text-muted transition-colors hover:text-ink"
+                        >
+                          <MapPin className="h-3 w-3 shrink-0" strokeWidth={1.75} />
+                          <span className="truncate">{photo.location.name}</span>
+                        </Link>
+                      )}
                     </div>
                     <span className="flex shrink-0 items-center gap-1 pt-0.5 text-[11px] text-muted">
                       <Heart
@@ -329,23 +341,37 @@ export const HomePage: React.FC = () => {
         {viewMode === 'grid' && filteredPhotos.length > 0 && (
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {filteredPhotos.map((photo) => (
-              <button
-                key={photo.id}
-                type="button"
-                onClick={() => setSelectedPhoto(photo)}
-                className="group relative aspect-square overflow-hidden rounded-sm bg-surface text-left"
-              >
-                <img
-                  src={photo.thumbnailUrl}
-                  alt={photo.title}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-                <span className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
-                <span className="absolute inset-x-3 bottom-3 line-clamp-2 translate-y-1 text-[11px] font-medium text-white opacity-0 transition-all group-hover:translate-y-0 group-hover:opacity-100">
-                  {photo.title}
-                </span>
-              </button>
+              <article key={photo.id} className="group">
+                <button
+                  type="button"
+                  onClick={() => setSelectedPhoto(photo)}
+                  className="relative block aspect-square w-full overflow-hidden rounded-sm bg-surface text-left"
+                >
+                  <img
+                    src={photo.thumbnailUrl}
+                    alt={photo.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+                  <span className="absolute inset-x-3 bottom-3 line-clamp-2 translate-y-1 text-[11px] font-medium text-white opacity-0 transition-all group-hover:translate-y-0 group-hover:opacity-100">
+                    {photo.title}
+                  </span>
+                </button>
+
+                <div className="mt-1.5 min-w-0">
+                  <h3 className="truncate text-[11px] font-medium text-ink">{photo.title}</h3>
+                  {photo.location && (
+                    <Link
+                      to={`/map?photo=${photo.id}`}
+                      className="mt-0.5 inline-flex max-w-full items-center gap-1 text-[11px] text-muted transition-colors hover:text-ink"
+                    >
+                      <MapPin className="h-3 w-3 shrink-0" strokeWidth={1.75} />
+                      <span className="truncate">{photo.location.name}</span>
+                    </Link>
+                  )}
+                </div>
+              </article>
             ))}
           </div>
         )}
@@ -437,6 +463,22 @@ export const HomePage: React.FC = () => {
                     </div>
                   )}
                 </div>
+
+                {selectedPhoto.location && (
+                  <Link
+                    to={`/map?photo=${selectedPhoto.id}`}
+                    className="flex items-center justify-between gap-3 border-y border-line py-3 text-xs text-ink transition-colors hover:text-muted"
+                  >
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={1.75} />
+                      <span className="truncate">{selectedPhoto.location.name}</span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1 text-[10px] uppercase tracking-[0.12em] text-muted">
+                      Térképen
+                      <ArrowUpRight className="h-3 w-3" strokeWidth={1.75} />
+                    </span>
+                  </Link>
+                )}
 
                 {exifFields.length > 0 && (
                   <div>
