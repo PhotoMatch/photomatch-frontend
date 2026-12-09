@@ -8,12 +8,13 @@ type NavItem = {
   to: string;
   active: boolean;
   badge?: boolean;
+  photographerOnly?: boolean;
   icon: (active: boolean) => React.ReactNode;
 };
 
 export const BottomNav: React.FC = () => {
   const location = useLocation();
-  const { user } = useAuth();
+  const { user, role } = useAuth();
 
   const isActive = (paths: string[]) => paths.includes(location.pathname);
   const iconClass = (active: boolean) =>
@@ -36,6 +37,7 @@ export const BottomNav: React.FC = () => {
       label: 'Feltöltés',
       to: '/photographer/upload',
       active: isActive(['/photographer/upload']),
+      photographerOnly: true,
       icon: (active) => <PlusSquare className={iconClass(active)} />,
     },
     {
@@ -66,13 +68,17 @@ export const BottomNav: React.FC = () => {
     },
   ];
 
+  const visibleNavItems = navItems.filter(
+    (item) => !item.photographerOnly || role === 'PHOTOGRAPHER'
+  );
+
   return (
     <nav
       aria-label="Fő navigáció"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 backdrop-blur-md"
     >
       <div className="mx-auto flex h-14 max-w-md items-center px-2">
-        {navItems.map((item) => (
+        {visibleNavItems.map((item) => (
           <Link
             key={item.to}
             to={item.to}

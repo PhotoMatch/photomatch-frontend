@@ -7,6 +7,7 @@ import { HomePage } from './pages/public/HomePage';
 import { PhotoUploadPage } from './pages/photographer/PhotoUploadPage';
 import { PhotographerDashboard } from './pages/photographer/PhotographerDashboard';
 import { InquiriesPage } from './pages/photographer/InquiriesPage';
+import { RequirePhotographer } from './components/common/RequirePhotographer';
 
 const MapPage = React.lazy(() =>
   import('./pages/public/MapPage').then((module) => ({ default: module.MapPage }))
@@ -38,7 +39,14 @@ export const App: React.FC = () => {
               {/* Felhasználói és fotós nézetek */}
               <Route path="profile" element={<PhotographerDashboard />} />
               <Route path="photographer/dashboard" element={<PhotographerDashboard />} />
-              <Route path="photographer/upload" element={<PhotoUploadPage />} />
+              <Route
+                path="photographer/upload"
+                element={
+                  <RequirePhotographer>
+                    <PhotoUploadPage />
+                  </RequirePhotographer>
+                }
+              />
               <Route path="photographer/inquiries" element={<InquiriesPage />} />
 
               {/* Ismeretlen útvonal átirányítása */}
