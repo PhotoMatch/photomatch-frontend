@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Camera, Upload, Check, Eye, EyeOff, Image as ImageIcon } from 'lucide-react';
-import { mockCategories } from '../../data/mockData';
-import type { PhotoMetadata } from '../../types';
+import { Link } from 'react-router-dom';
+import { Camera, Upload, Check, Eye, EyeOff, Image as ImageIcon, MapPin } from 'lucide-react';
+import { mockCategories, mockPhotos } from '../../data/mockData';
+import type { PhotoLocation, PhotoMetadata } from '../../types';
 import { ExifMasterToggle } from '../../components/common/ExifMasterToggle';
 import {
   areAllExifVisible,
@@ -14,11 +15,21 @@ const labelClass = 'block text-[10px] font-medium uppercase tracking-[0.14em] te
 const inputClass =
   'w-full border-b border-line bg-transparent py-2 text-sm text-ink outline-none placeholder:text-muted/60 focus:border-ink';
 
+const knownLocations = Array.from(
+  new Map(
+    mockPhotos
+      .map((photo) => photo.location)
+      .filter((location): location is PhotoLocation => Boolean(location))
+      .map((location) => [location.slug, location])
+  ).values()
+);
+
 export const PhotoUploadPage: React.FC = () => {
   const [, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [locationName, setLocationName] = useState('');
   const [selectedCategories, setSelectedCategories] = useState<string[]>(['1']);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadSuccess, setUploadSuccess] = useState(false);
@@ -40,6 +51,11 @@ export const PhotoUploadPage: React.FC = () => {
 
   const allExifVisible = areAllExifVisible(metadata);
   const visibleExifCount = countVisibleExif(metadata);
+
+  const trimmedLocation = locationName.trim();
+  const matchedLocation = knownLocations.find(
+    (location) => location.name.toLowerCase() === trimmedLocation.toLowerCase()
+  );
 
   const toggleAllExif = () => {
     setMetadata((prev) => setAllExifVisible(prev, !areAllExifVisible(prev)));
@@ -131,7 +147,8 @@ export const PhotoUploadPage: React.FC = () => {
             <div>
               <p className="font-medium text-ink">A fotó feltöltve a portfóliódba.</p>
               <p className="mt-0.5 text-[11px] text-muted">
-                A jóváhagyást követően megjelenik a felfedezőben is.
+                {trimmedLocation ? `${trimmedLocation} · ` : ''}A jóváhagyást követően
+                megjelenik a felfedezőben is.
               </p>
             </div>
           </div>
@@ -142,6 +159,7 @@ export const PhotoUploadPage: React.FC = () => {
               setPreviewUrl(null);
               setTitle('');
               setDescription('');
+              setLocationName('');
               setUploadSuccess(false);
             }}
             className="shrink-0 rounded-sm border border-line px-3 py-1.5 text-[11px] font-medium text-ink transition-colors hover:border-line-strong"
@@ -231,6 +249,56 @@ export const PhotoUploadPage: React.FC = () => {
                 placeholder="Helyszín, koncepció, felhasznált fények..."
                 className={`${inputClass} resize-none`}
               />
+            </div>
+
+            <div>
+              <label htmlFor="photo-location" className="mb-1 block text-[11px] text-muted">
+                Helyszín
+              </label>
+              <div className="relative">
+                <MapPin
+                  className="pointer-events-none absolute left-0 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
+                  strokeWidth={1.75}
+                />
+                <input
+                  id="photo-location"
+                  type="text"
+                  value={locationName}
+                  onChange={(e) => setLocationName(e.target.value)}
+                  placeholder="pl. Tagore sétány, Balatonfüred"
+                  list="photo-location-suggestions"
+                  autoComplete="off"
+                  className={`${inputClass} pl-5`}
+                />
+                <datalist id="photo-location-suggestions">
+                  {knownLocations.map((location) => (
+                    <option key={location.slug} value={location.name}>
+                      {location.region}
+                    </option>
+                  ))}
+                </datalist>
+              </div>
+              {matchedLocation ? (
+                <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[10px] text-muted">
+                  <span>{matchedLocation.region}</span>
+                  <span>·</span>
+                  <span className="font-mono">
+                    {matchedLocation.lat.toFixed(4)}, {matchedLocation.lng.toFixed(4)}
+                  </span>
+                  <span>·</span>
+                  <Link
+                    to={`/map?place=${matchedLocation.slug}`}
+                    className="underline decoration-line-strong underline-offset-2 transition-colors hover:text-ink"
+                  >
+                    Térképen
+                  </Link>
+                </p>
+              ) : (
+                <p className="mt-1.5 text-[10px] leading-relaxed text-muted">
+                  Írd be a fotó pontos helyszínét, vagy válassz korábbi helyszínt a
+                  javaslatokból.
+                </p>
+              )}
             </div>
           </section>
 
