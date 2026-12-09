@@ -41,9 +41,9 @@ export const BottomNav: React.FC = () => {
       icon: (active) => <PlusSquare className={iconClass(active)} />,
     },
     {
-      label: 'Ajánlatok',
-      to: '/photographer/inquiries',
-      active: isActive(['/photographer/inquiries']),
+      label: role === 'PHOTOGRAPHER' ? 'Ajánlatok' : 'Ajánlataim',
+      to: role === 'PHOTOGRAPHER' ? '/photographer/inquiries' : '/inquiries',
+      active: isActive(['/photographer/inquiries', '/inquiries']),
       badge: true,
       icon: (active) => <MessageSquare className={iconClass(active)} />,
     },

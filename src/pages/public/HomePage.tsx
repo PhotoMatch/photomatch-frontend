@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { mockCategories, mockPhotos } from '../../data/mockData';
 import type { Photo } from '../../types';
 import { useAuth } from '../../context/AuthContext';
+import { InquiryModal } from '../../components/common/InquiryModal';
 import {
   Camera,
   Search,
@@ -13,7 +14,6 @@ import {
   Columns,
   X,
   Send,
-  Check,
   MapPin,
   ArrowUpRight,
 } from 'lucide-react';
@@ -25,7 +25,6 @@ export const HomePage: React.FC = () => {
   const [viewMode, setViewMode] = useState<'masonry' | 'grid'>('masonry');
   const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
   const [showInquiryModal, setShowInquiryModal] = useState<boolean>(false);
-  const [inquirySent, setInquirySent] = useState<boolean>(false);
 
   const [likedPhotoIds, setLikedPhotoIds] = useState<Record<string, boolean>>({});
   const [savedPhotoIds, setSavedPhotoIds] = useState<Record<string, boolean>>({});
@@ -558,120 +557,12 @@ export const HomePage: React.FC = () => {
       )}
 
       {showInquiryModal && selectedPhoto && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="relative w-full max-w-md rounded-md border border-line bg-surface p-6 shadow-2xl">
-            <button
-              type="button"
-              onClick={() => {
-                setShowInquiryModal(false);
-                setInquirySent(false);
-              }}
-              className="absolute right-4 top-4 text-muted transition-colors hover:text-ink"
-              aria-label="Bezárás"
-            >
-              <X className="h-4 w-4" strokeWidth={1.75} />
-            </button>
-
-            {inquirySent ? (
-              <div className="py-8 text-center">
-                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-line">
-                  <Check className="h-4 w-4" strokeWidth={1.75} />
-                </div>
-                <h3 className="mt-5 font-display text-2xl text-ink">Ajánlatkérés elküldve</h3>
-                <p className="mx-auto mt-2 max-w-xs text-xs leading-relaxed text-muted">
-                  <span className="text-ink">{selectedPhoto.photographer?.name}</span> hamarosan
-                  válaszol a megadott elérhetőségen.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowInquiryModal(false);
-                    setInquirySent(false);
-                  }}
-                  className="mt-6 rounded-sm bg-ink px-4 py-2 text-xs font-medium text-paper"
-                >
-                  Bezárás
-                </button>
-              </div>
-            ) : (
-              <>
-                <div className="border-b border-line pb-4 pr-6">
-                  <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted">
-                    Ajánlatkérés
-                  </p>
-                  <h3 className="mt-1 font-display text-xl text-ink">
-                    {selectedPhoto.photographer?.name}
-                  </h3>
-                  <p className="mt-1 text-[11px] text-muted">{selectedPhoto.title}</p>
-                </div>
-
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    setInquirySent(true);
-                  }}
-                  className="mt-5 space-y-4"
-                >
-                  <div>
-                    <label className="mb-1.5 block text-[11px] font-medium text-muted">
-                      Esemény jellege
-                    </label>
-                    <select className="w-full rounded-sm border border-line bg-transparent px-3 py-2 text-xs text-ink outline-none focus:border-ink">
-                      <option className="bg-surface">Esküvői fotózás</option>
-                      <option className="bg-surface">Portré és modellfotózás</option>
-                      <option className="bg-surface">Céges rendezvény</option>
-                      <option className="bg-surface">Járműfotózás</option>
-                      <option className="bg-surface">Ingatlan és építészet</option>
-                    </select>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="mb-1.5 block text-[11px] font-medium text-muted">
-                        Dátum
-                      </label>
-                      <input
-                        type="date"
-                        required
-                        className="w-full rounded-sm border border-line bg-transparent px-3 py-2 text-xs text-ink outline-none focus:border-ink"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1.5 block text-[11px] font-medium text-muted">
-                        Helyszín
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="Budapest"
-                        required
-                        className="w-full rounded-sm border border-line bg-transparent px-3 py-2 text-xs text-ink outline-none placeholder:text-muted/70 focus:border-ink"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="mb-1.5 block text-[11px] font-medium text-muted">
-                      Megjegyzés
-                    </label>
-                    <textarea
-                      rows={3}
-                      required
-                      placeholder="Létszám, időtartam, stílus..."
-                      className="w-full resize-none rounded-sm border border-line bg-transparent px-3 py-2 text-xs text-ink outline-none placeholder:text-muted/70 focus:border-ink"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="w-full rounded-sm bg-ink px-4 py-2.5 text-xs font-medium text-paper transition-opacity hover:opacity-85"
-                  >
-                    Ajánlatkérés elküldése
-                  </button>
-                </form>
-              </>
-            )}
-          </div>
-        </div>
+        <InquiryModal
+          photographerId={selectedPhoto.photographerId}
+          photographerName={selectedPhoto.photographer?.name ?? 'a fotós'}
+          subtitle={selectedPhoto.title}
+          onClose={() => setShowInquiryModal(false)}
+        />
       )}
     </div>
   );

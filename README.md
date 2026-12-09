@@ -6,7 +6,7 @@ A PhotoMatch webes felhasználói felülete fotósok, céges megrendelők és ma
 
 - **Felfedezés** (`/`) – EXIF-adatokkal ellátott fotók böngészése, keresés, kategóriaszűrés, kedvelés és ajánlatkérés.
 - **Feltöltés** (`/photographer/upload`) – új munka feltöltése és a képenkénti EXIF-láthatóság beállítása.
-- **Ajánlatok** (`/photographer/inquiries`) – beérkező megkeresések kezelése.
+- **Ajánlatok** (`/photographer/inquiries`, `/inquiries`) – fotós fiókkal a beérkező megkeresések kezelése, magánszemély és céges fiókkal a kiküldött ajánlatkérések és állapotuk megtekintése.
 - **Portfólió** (`/photographer/dashboard`, `/profile`) – testreszabható, portfólió-jellegű profil kiemelt munkákkal, szakterületekkel, bemutatkozással és EXIF-megjelenítési beállításokkal.
 
 A fejléc kizárólag a logót, az alkalmazás nevét és a profil elérését tartalmazza. A fő nézetek közötti váltást Instagram-stílusú alsó navigációs sáv biztosítja.
